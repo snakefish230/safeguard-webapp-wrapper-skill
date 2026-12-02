@@ -1,7 +1,7 @@
 ---
 name: safeguard-webapp-wrapper
 description: "Use when building a Safeguard RDP-app web wrapper (Go/chromedp .exe) for a site. Generates, tests, builds and documents a Windows exe that the OI-SG-RemoteApp-Launcher runs on the RDS jump host to open a browser and inject Safeguard credentials."
-version: 1.4.0
+version: 1.5.0
 metadata:
   hermes:
     tags: [safeguard, one-identity, pam, rdp-applications, chromedp, go]
@@ -113,7 +113,7 @@ back in. Neither prints it.
    the "invalid password" state, which proves every selector before the final submit.
 5. **Deliver**: `dist/<site>.exe` + `.sha256` + `.remoteapp.json`, the Launcher publishing line
    (`publish-remoteapp.ps1 -Wrapper dist/<site>.exe [-LaunchProfile p] -ShowCommandLine`), and the SPP
-   policy notes from `references/deployment.md`. Commit with git (`git add -A && git commit`).
+   policy notes from `references/deployment.md`. Commit with git (`git add -A && git commit`), then make sure it is pushed (see Repo hygiene).
 6. **Publish (optional, remote)**: `scripts/publish-remoteapp.ps1` copies the exe to the jump
    host over WinRM, verifies its SHA256, locks down the folder ACL, and registers the Launcher
    as a RemoteApp (Registry mode = standalone host, Collection mode = RDS Connection Broker).
@@ -194,6 +194,16 @@ back in. Neither prints it.
    on `-debug`, because the first real-world failure will need it and the flag is not where
    anyone expects (the RDS RemoteApp registration, not the SPP policy). See
    `references/diagnosing.md`.
+
+## Repo hygiene (GitHub: snakefish230/safeguard-webapp-wrapper-skill, branch master)
+The repo is edited from more than one machine (container + workstation). **Before changing
+anything, run `scripts/repo-sync.sh`.** It fetches and fast-forwards/rebases onto origin and
+refuses to continue with an unfinished rebase/merge or uncommitted changes. Resolve those
+first (prefer the upstream version for files the other machine reworked, then re-apply local
+intent), never paper over them. **After committing, push**: the `post-commit` hook
+(`scripts/repo-sync.sh install`, once per clone) pushes automatically. Otherwise run
+`scripts/repo-sync.sh push`. Finish with `git status -sb` showing `## master...origin/master`
+(not ahead/behind) and report it.
 
 ## Launcher contract (summary — full details in references/launcher-contract.md)
 Publish the **Launcher** as the RemoteApp, wrapper as `--cmd`:
