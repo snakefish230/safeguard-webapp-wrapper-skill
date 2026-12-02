@@ -1,9 +1,11 @@
 // aws — Safeguard RDP-app wrapper for the AWS Management Console (IAM user or root).
 //
 // Launcher (recommended, Launcher >= 3.0.1):
-//   --use-stdin --cmd "C:\SafeguardWrappers\aws.exe" --args "-set account=123456789012 -incognito"
+//   --use-stdin --cmd "%WRAPPER_DIR%\aws.exe" --args "-set account=123456789012 -incognito"
 // Root user:
-//   --use-stdin --cmd "C:\SafeguardWrappers\aws.exe" --args "-root -incognito"
+//   --use-stdin --cmd "%WRAPPER_DIR%\aws.exe" --args "-root -incognito"
+//   %WRAPPER_DIR% = folder the wrapper is installed in on the RDS host (publish-remoteapp.ps1 -RemoteDir).
+//   Canonical launch profiles live in remoteapp.json; publish-remoteapp.ps1 builds the command line from it.
 // Values used from Safeguard: username, password, optional Target.TotpCodes.
 // The AWS account id/alias comes from -set account=..., or {Target.AssetNetworkAddress}
 // if the SPP asset's network address is the account id/alias (use -account-from-asset).

@@ -1,7 +1,8 @@
 // aduc — opens Active Directory Users and Computers (or any .msc) as the account
 // released by Safeguard, the same way `runas /netonly` does.
 //
-//   --use-stdin --cmd "C:\OneIdentity\aduc.exe" --args "[-server {asset}] [-domain corp.example.com]"
+//   --use-stdin --cmd "%WRAPPER_DIR%\aduc.exe" --args "[-server {asset}] [-domain corp.example.com]"
+//   %WRAPPER_DIR% = install folder on the RDS host (publish-remoteapp.ps1 -RemoteDir); profiles in remoteapp.json.
 //
 // The console runs under the RDS user's local token; only network authentication
 // (LDAP/Kerberos/NTLM to the DCs) uses the vaulted credential. The password goes

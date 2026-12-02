@@ -20,6 +20,8 @@ Upstream reference: https://github.com/OneIdentity/SafeguardAutomation (`RDP App
 ## Layout
 ```
 wrapper/core/        shared runtime: stdin/flag input, browser launch, step helpers, TOTP
+wrapper/sites/<name>/remoteapp.json  launch manifest: alias, displayName, launch profiles (--args)
+schema/remoteapp.schema.json   manifest schema
 wrapper/sites/<name>/main.go   one wrapper per site (aws, generic, _template)
 scripts/publish-remoteapp.ps1 copy+verify+register RemoteApp on jump host via WinRM (Windows)
 scripts/sg_winrm.py  same job from Linux; needs an API token (see scripts/sg_token.py)
@@ -76,6 +78,12 @@ back in. Neither prints it.
    `WaitVisible`, `WaitURLContains`. Site-specific non-secret options become flags
    (`fs.String/Bool`), read after `core.Load`. If the site fits a plain form, just emit a
    `generic.exe` command line instead of new code.
+   **Also fill `remoteapp.json`** (from the template): `alias`, `displayName`, `defaultProfile`,
+   and one `profiles` entry per recommended launch (e.g. `default`, `sso`, `root`) whose `args`
+   are the Launcher `--args`. It is the single source of truth for the command line. Put
+   deployment-specific values as `<name>` placeholders; `{token}` is reserved for Launcher
+   tokens like `{asset}`. In main.go comments write `--cmd "%WRAPPER_DIR%\<site>.exe"`, never a
+   drive path. build.sh fails on hard-coded paths or a missing/invalid manifest.
 
    Two MFA rules, both learned the hard way on Entra (see `references/sites/azure.md`):
    - **Never pick a TOTP code before its field is visible.** The code has ~30s of life and any
@@ -103,17 +111,22 @@ back in. Neither prints it.
    dummy creds (build without GOOS, pipe stdin JSON, `DISPLAY` via Xvfb, Chrome wrapped
    with `--no-sandbox`) and confirm it reaches
    the "invalid password" state, which proves every selector before the final submit.
-5. **Deliver**: `dist/<site>.exe` + `.sha256`, the Launcher publishing line, and the SPP
+5. **Deliver**: `dist/<site>.exe` + `.sha256` + `.remoteapp.json`, the Launcher publishing line
+   (`publish-remoteapp.ps1 -Wrapper dist/<site>.exe [-LaunchProfile p] -ShowCommandLine`), and the SPP
    policy notes from `references/deployment.md`. Commit with git (`git add -A && git commit`).
 6. **Publish (optional, remote)**: `scripts/publish-remoteapp.ps1` copies the exe to the jump
    host over WinRM, verifies its SHA256, locks down the folder ACL, and registers the Launcher
    as a RemoteApp (Registry mode = standalone host, Collection mode = RDS Connection Broker).
    It prints the SPP Application Alias (`||<Alias>`) and Display Name. Run it from a Windows
    admin box with WinRM to the host. Supports `-WhatIf`, `-Force` (overwrite), and `-Remove`.
+   The command line, alias and display name come from the site's `remoteapp.json`: pick a
+   profile with `-LaunchProfile`, fill `<placeholders>` with `-ArgValues @{name='...'}`, or
+   override with `-WrapperArgs/-Alias/-DisplayName`. Show the user the `-ShowCommandLine`
+   output before publishing.
 
    **Ask where the wrapper should live on the jump host** (`-RemoteDir`). The script's default
-   is `C:\SafeguardWrappers`, but sites commonly keep wrappers somewhere else (e.g.
-   `C:\OI_Custom`) and all wrappers on a host should sit together. Confirm the directory with
+   is `C:\OI_Custom` (this is what `%WRAPPER_DIR%` in site docs means), but hosts may differ
+   and all wrappers on a host should sit together. Confirm the directory with
    the user before publishing, and use the same path in the Launcher `--cmd` line.
 
    **Credential for the jump host: use the Safeguard checkout, never chat.** Ask the user:
@@ -185,8 +198,10 @@ back in. Neither prints it.
 ## Launcher contract (summary — full details in references/launcher-contract.md)
 Publish the **Launcher** as the RemoteApp, wrapper as `--cmd`:
 ```
---use-stdin --cmd "C:\SafeguardWrappers\aws.exe" --args "-set account=123456789012 -incognito"
+--use-stdin --cmd "%WRAPPER_DIR%\aws.exe" --args "-set account=123456789012 -incognito"
 ```
+`%WRAPPER_DIR%` is documentation notation for the install folder (`-RemoteDir`). The Launcher
+does not expand it; publish-remoteapp.ps1 registers the resolved path.
 With `--use-stdin` (Launcher ≥ 3.0.1) the Launcher writes one JSON line to stdin containing
 `username`, `password`, `asset`, `Target.*` (e.g. `Target.AssetNetworkAddress`,
 `Target.AccountDomainName`, `Target.TotpCodes`) and `cli_args` (= `--args`). core parses

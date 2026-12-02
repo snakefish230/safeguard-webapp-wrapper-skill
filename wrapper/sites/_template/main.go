@@ -3,12 +3,14 @@
 // SITE_NAME — Safeguard RDP-app wrapper for SITE_DESCRIPTION.
 //
 // Launcher:
-//   --use-stdin --cmd "C:\SafeguardWrappers\SITE_NAME.exe" --args "-incognito"
+//   --use-stdin --cmd "%WRAPPER_DIR%\SITE_NAME.exe" --args "-incognito"
+//   %WRAPPER_DIR% = folder the wrapper is installed in on the RDS host (publish-remoteapp.ps1 -RemoteDir).
+//   Canonical launch profiles live in remoteapp.json; publish-remoteapp.ps1 builds the command line from it.
 // Safeguard values used: username, password[, asset][, Target.TotpCodes]
 // Selectors verified on: YYYY-MM-DD (see references/sites/SITE_NAME.md)
 //
 // To use: copy this dir to sites/<name>/, delete the //go:build ignore line,
-// replace placeholders, then: scripts/build.sh <name>
+// replace placeholders, fill remoteapp.json (alias, displayName, launch profiles), then: scripts/build.sh <name>
 package main
 
 import (

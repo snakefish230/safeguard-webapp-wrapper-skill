@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schema/remoteapp.schema.json",
+  "site": "azure",
+  "alias": "AzurePortal",
+  "displayName": "Azure Portal",
+  "defaultProfile": "default",
+  "profiles": {
+    "default": {
+      "args": "-incognito",
+      "description": "Entra ID cloud user, optional TOTP from Safeguard"
+    }
+  }
+}

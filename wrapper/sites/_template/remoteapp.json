@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schema/remoteapp.schema.json",
+  "site": "_template",
+  "alias": "SITE_ALIAS",
+  "displayName": "SITE_DISPLAY_NAME",
+  "defaultProfile": "default",
+  "profiles": {
+    "default": {
+      "args": "-incognito",
+      "description": "SITE_DESCRIPTION"
+    }
+  }
+}

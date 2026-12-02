@@ -1,7 +1,9 @@
 // generic — config-free generic web login wrapper.
 //
-//   --use-stdin --cmd "C:\SafeguardWrappers\generic.exe" --args
+//   --use-stdin --cmd "%WRAPPER_DIR%\generic.exe" --args
 //     "-url https://{asset}/login -user-sel #username -pass-sel #password -submit-sel button[type=submit] [-next-sel #next] [-otp-sel #otp -otp-submit-sel #verify] [-insecure]"
+//   %WRAPPER_DIR% = folder the wrapper is installed in on the RDS host (publish-remoteapp.ps1 -RemoteDir).
+//   Canonical launch profiles live in remoteapp.json; publish-remoteapp.ps1 builds the command line from it.
 //
 // -next-sel supports two-page logins (username → Next → password).
 package main

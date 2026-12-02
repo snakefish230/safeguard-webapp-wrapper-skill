@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schema/remoteapp.schema.json",
+  "site": "aduc",
+  "alias": "ADUC",
+  "displayName": "Active Directory Users and Computers",
+  "defaultProfile": "default",
+  "profiles": {
+    "default": {
+      "args": "-set logon_domain=<logon_domain>",
+      "description": "ADUC via runas /netonly; <logon_domain> = NetBIOS domain of the vaulted account"
+    },
+    "directory-account": {
+      "args": "",
+      "description": "SPP directory account (Target.AccountDomainName supplied by Safeguard)"
+    },
+    "pinned-dc": {
+      "args": "-server {asset} -set logon_domain=<logon_domain>",
+      "description": "Pin the DC to the SPP asset address"
+    }
+  }
+}

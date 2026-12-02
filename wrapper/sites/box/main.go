@@ -1,7 +1,8 @@
 // box — Safeguard RDP-app wrapper for Box (account.box.com), native email + password login.
 //
 // Launcher:
-//   --use-stdin --cmd "C:\OI_Custom\box.exe" --args "-incognito"
+//   --use-stdin --cmd "%WRAPPER_DIR%\box.exe" --args "-incognito"
+//   %WRAPPER_DIR% = install folder on the RDS host (publish-remoteapp.ps1 -RemoteDir); profiles in remoteapp.json.
 // Safeguard values used: username, password. Username is used as-is; if it has no '@' it is
 // suffixed with -domain or {Target.AccountDomainName}.
 // Selectors verified on: 2026-10-21 (see references/sites/box.md)

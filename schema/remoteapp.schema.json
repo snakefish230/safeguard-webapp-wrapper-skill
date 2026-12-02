@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Safeguard RemoteApp wrapper launch manifest",
+  "type": "object",
+  "required": [
+    "site",
+    "alias",
+    "displayName",
+    "defaultProfile",
+    "profiles"
+  ],
+  "properties": {
+    "site": {
+      "type": "string",
+      "description": "Must equal the sites/<dir> name and the exe base name"
+    },
+    "alias": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "description": "Default RemoteApp alias (SPP: ||<alias>)"
+    },
+    "displayName": {
+      "type": "string"
+    },
+    "defaultProfile": {
+      "type": "string"
+    },
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "args"
+        ],
+        "properties": {
+          "args": {
+            "type": "string",
+            "description": "Launcher --args (wrapper flags). <name> = value supplied at publish time via -ArgValues; {token} = Launcher/Safeguard token, passed through unchanged. Never a password."
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schema/remoteapp.schema.json",
+  "site": "generic",
+  "alias": "WebApp",
+  "displayName": "Web App",
+  "defaultProfile": "default",
+  "profiles": {
+    "default": {
+      "args": "-url https://<host>/login -user-sel <user-sel> -pass-sel <pass-sel> -submit-sel <submit-sel>",
+      "description": "Single-page login; see sites/generic/main.go for -next-sel/-otp-sel options"
+    }
+  }
+}

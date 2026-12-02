@@ -1,7 +1,9 @@
 // azure — Safeguard RDP-app wrapper for the Azure portal (Entra ID cloud-only users).
 //
 // Launcher (>= 3.0.1):
-//   --use-stdin --cmd "C:\SafeguardWrappers\azure.exe" --args "-incognito"
+//   --use-stdin --cmd "%WRAPPER_DIR%\azure.exe" --args "-incognito"
+//   %WRAPPER_DIR% = folder the wrapper is installed in on the RDS host (publish-remoteapp.ps1 -RemoteDir).
+//   Canonical launch profiles live in remoteapp.json; publish-remoteapp.ps1 builds the command line from it.
 // Safeguard values: username, password, optional Target.TotpCodes, optional Target.AccountDomainName.
 // Username: if the SPP account name has no '@', it is suffixed with -domain or {Target.AccountDomainName}
 // or the asset network address (set the asset's NetworkAddress to the tenant, e.g. contoso.onmicrosoft.com).

@@ -43,7 +43,7 @@ $k = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\' +
      'TSAppAllowList\Applications\<Alias>'
 (Get-ItemProperty $k).RequiredCommandLine            # look first
 Set-ItemProperty $k -Name RequiredCommandLine -Value `
-  '--use-stdin --cmd "C:\OI_Custom\<site>.exe" --args "-incognito -debug"'
+  '--use-stdin --cmd "%WRAPPER_DIR%\<site>.exe" --args "-incognito -debug"'
 ```
 
 On a Connection Broker deployment use `Set-RDRemoteApp -CommandLineSetting

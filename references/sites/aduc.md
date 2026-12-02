@@ -10,7 +10,7 @@ waits for MMC to exit, then exits itself.
 
 ## Launcher line
 ```
---use-stdin --cmd "C:\OneIdentity\aduc.exe" --args "-set logon_domain=ONEIDENTITYLAB"
+--use-stdin --cmd "%WRAPPER_DIR%\aduc.exe" --args "-set logon_domain=ONEIDENTITYLAB"
 ```
 Optional `--args`: `-server {asset}` (pin a DC), `-domain corp.example.com`,
 `-msc dssite.msc|domain.msc|gpmc.msc|<path>` (other consoles), `-set logon_domain=CORP`,

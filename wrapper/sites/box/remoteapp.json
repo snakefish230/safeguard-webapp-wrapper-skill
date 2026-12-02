@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../schema/remoteapp.schema.json",
+  "site": "box",
+  "alias": "Box",
+  "displayName": "Box",
+  "defaultProfile": "default",
+  "profiles": {
+    "default": {
+      "args": "-incognito",
+      "description": "Native Box email + password login"
+    }
+  }
+}

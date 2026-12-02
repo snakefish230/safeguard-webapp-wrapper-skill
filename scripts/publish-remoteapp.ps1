@@ -26,7 +26,18 @@
     local .sha256 file / local hash, and restricts write access on the remote dir to
     Administrators + SYSTEM (Users: read/execute).
 
+    Launch manifest: the Launcher command line, default Alias and DisplayName come from the
+    wrapper's remoteapp.json (dist/<site>.remoteapp.json, or wrapper/sites/<site>/remoteapp.json).
+    Pick a launch profile with -LaunchProfile (default: the manifest's defaultProfile); fill
+    <placeholders> in its args with -ArgValues @{ account = '123456789012' }. Explicit -WrapperArgs,
+    -Alias or -DisplayName override the manifest. %WRAPPER_DIR% in docs = -RemoteDir.
+    -ShowCommandLine prints the resolved values and exits without connecting anywhere.
+
     Prints the SPP Access Request Policy values (Application Alias / Display Name) at the end.
+
+.EXAMPLE
+    # Preview: what will be registered (no connection made)
+    ./publish-remoteapp.ps1 -Wrapper ../dist/box.exe -LaunchProfile sso -ShowCommandLine
 
 .EXAMPLE
     ./publish-remoteapp.ps1 -ComputerName jumprdp.corp.local -Wrapper ../dist/aws.exe `
@@ -60,12 +71,16 @@
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [Parameter(Mandatory)] [string] $ComputerName,
-    [Parameter(Mandatory)] [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9 ._()\-]*$')] [string] $Alias,
+    [string] $ComputerName,
+    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9 ._()\-]*$')] [string] $Alias,   # default: manifest alias
     [string] $Wrapper,                       # local path to <site>.exe (not needed with -Remove)
-    [string] $DisplayName = $Alias,
-    [string] $WrapperArgs = '',              # non-secret wrapper flags, become Launcher --args
-    [string] $RemoteDir = 'C:\SafeguardWrappers',
+    [string] $DisplayName,                   # default: manifest displayName, else Alias
+    [string] $WrapperArgs,                   # overrides the manifest profile's args (Launcher --args)
+    [string] $LaunchProfile,                 # manifest profile name (default: defaultProfile)
+    [hashtable] $ArgValues = @{},            # values for <placeholders> in profile args
+    [string] $Manifest,                      # explicit remoteapp.json path
+    [switch] $ShowCommandLine,               # print resolved command line + SPP values, then exit
+    [string] $RemoteDir = 'C:\OI_Custom',     # = %WRAPPER_DIR% in site docs; confirm with the user
     [string] $LauncherPath = 'C:\Program Files\OneIdentity\OI-SG-RemoteApp-Launcher\OI-SG-RemoteApp-Launcher.exe',
     [switch] $LauncherDebug,                 # adds --enable-debug
     [ValidateSet('Auto','Registry','Collection')] [string] $Mode = 'Auto',
@@ -102,6 +117,29 @@ param(
     [switch] $SafeguardInsecure              # skip TLS validation to SPP (lab only)
 )
 $ErrorActionPreference = 'Stop'
+
+# ---------- launch manifest (remoteapp.json) ----------
+function Find-Manifest([string]$exe) {
+    if ($Manifest) { return (Resolve-Path $Manifest).Path }
+    if (-not $exe) { return $null }
+    $dir = Split-Path $exe -Parent; $base = [IO.Path]::GetFileNameWithoutExtension($exe)
+    foreach ($c in @((Join-Path $dir "$base.remoteapp.json"),
+                     (Join-Path $PSScriptRoot "../wrapper/sites/$base/remoteapp.json"))) {
+        if (Test-Path $c) { return (Resolve-Path $c).Path }
+    }
+    $null
+}
+function Resolve-LaunchArgs($m, [string]$prof, [hashtable]$vals) {
+    if (-not $prof) { $prof = $m.defaultProfile }
+    $p = $m.profiles.$prof
+    if (-not $p) { throw "Launch profile '$prof' not in manifest (have: $(($m.profiles.PSObject.Properties.Name) -join ', '))." }
+    $a = [string]$p.args
+    foreach ($k in $vals.Keys) { $a = $a.Replace("<$k>", [string]$vals[$k]) }
+    $left = [regex]::Matches($a, '<([A-Za-z0-9_-]+)>') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
+    if ($left) { throw "Launch profile '$prof' needs -ArgValues for: $($left -join ', ')  (args: $($p.args))" }
+    $a
+}
+function Join-WinPath([string]$dir, [string]$leaf) { "$($dir.TrimEnd('\'))\$leaf" }  # text join; works from non-Windows
 
 function Build-CommandLine([string]$exe, [string]$wargs, [bool]$dbg) {
     if ($wargs -match '"') { throw 'WrapperArgs must not contain double quotes (they are embedded in --args "...").' }
@@ -205,6 +243,36 @@ function Close-Sg {
     }
     if ($script:SgConnected) { try { Disconnect-Safeguard | Out-Null } catch {} }
 }
+
+$mf = $null
+if ($Wrapper -and -not $Remove) {
+    $mfPath = Find-Manifest $Wrapper
+    if ($mfPath) {
+        $mf = Get-Content $mfPath -Raw | ConvertFrom-Json
+        Write-Verbose "Manifest: $mfPath"
+        if (-not $PSBoundParameters.ContainsKey('WrapperArgs')) { $WrapperArgs = Resolve-LaunchArgs $mf $LaunchProfile $ArgValues }
+        if (-not $Alias)       { $Alias = $mf.alias }
+        if (-not $DisplayName) { $DisplayName = $mf.displayName }
+    } elseif ($LaunchProfile) { throw "-LaunchProfile given but no remoteapp.json found for $Wrapper (use -Manifest)." }
+    elseif (-not $PSBoundParameters.ContainsKey('WrapperArgs')) { Write-Warning "No remoteapp.json for $Wrapper; registering with no --args." }
+}
+if (-not $WrapperArgs) { $WrapperArgs = '' }
+if (-not $Alias) { throw '-Alias is required (no manifest alias available).' }
+if ($Alias -notmatch '^[A-Za-z0-9][A-Za-z0-9 ._()\-]*$') { throw "Invalid alias '$Alias'." }
+if (-not $DisplayName) { $DisplayName = $Alias }
+
+if ($ShowCommandLine) {
+    if (-not $Wrapper) { throw '-ShowCommandLine needs -Wrapper.' }
+    [pscustomobject]@{
+        RemoteApp_Program     = $LauncherPath
+        RemoteApp_CommandLine = (Build-CommandLine (Join-WinPath $RemoteDir (Split-Path $Wrapper -Leaf)) $WrapperArgs $LauncherDebug.IsPresent)
+        SPP_ApplicationAlias  = "||$Alias"
+        SPP_DisplayName       = $DisplayName
+        LaunchProfile         = $(if ($mf) { if ($LaunchProfile) { $LaunchProfile } else { $mf.defaultProfile } } else { '(none)' })
+    } | Format-List
+    return
+}
+if (-not $ComputerName) { throw '-ComputerName is required.' }
 
 if ($SafeguardAccount) {
     foreach ($n in 'SafeguardAppliance','SafeguardAsset') { if (-not (Get-Variable $n -ValueOnly) -and $SafeguardAuth -ne 'Existing') { throw "-$n is required with -SafeguardAccount." } }
@@ -344,7 +412,7 @@ try {
     if (-not $Wrapper) { throw '-Wrapper is required unless -Remove is used.' }
     $Wrapper = (Resolve-Path $Wrapper).Path
     $exeName = Split-Path $Wrapper -Leaf
-    $remoteExe = Join-Path $RemoteDir $exeName
+    $remoteExe = Join-WinPath $RemoteDir $exeName
     $localHash = (Get-FileHash $Wrapper -Algorithm SHA256).Hash
     $shaFile = "$Wrapper.sha256"
     if (Test-Path $shaFile) {

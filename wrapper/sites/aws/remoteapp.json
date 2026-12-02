@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schema/remoteapp.schema.json",
+  "site": "aws",
+  "alias": "AWSConsole",
+  "displayName": "AWS Console",
+  "defaultProfile": "iam",
+  "profiles": {
+    "iam": {
+      "args": "-set account=<account> -incognito",
+      "description": "IAM user; <account> = 12-digit AWS account id or alias"
+    },
+    "iam-from-asset": {
+      "args": "-account-from-asset -incognito",
+      "description": "IAM user; account id/alias taken from the SPP asset NetworkAddress"
+    },
+    "root": {
+      "args": "-root -incognito",
+      "description": "Root user (email + password)"
+    }
+  }
+}
