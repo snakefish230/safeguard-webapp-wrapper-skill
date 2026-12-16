@@ -7,7 +7,7 @@ Wrapper: `wrapper/sites/onelogin`. Start URL defaults to `https://{Target.AssetN
 | Username | `#username` (`input[name="username"]`, `autocomplete="username"`), Continue `button[type="submit"]` | 2026-12-16 live probe on `jakeslab.onelogin.com` |
 | Password | `#password` (`input[name="password"]`, `autocomplete="current-password"`), Continue `button[type="submit"]` | 2026-12-16 live probe on `jakeslab.onelogin.com` |
 | Error banner | `[role="alert"], [data-testid="error-message"]` | 2026-12-16 |
-| TOTP (optional) | `#otp, input[name="otp"], input[name="otp_token"], input[autocomplete="one-time-code"]`, Continue `button[type="submit"]` | fallback selectors for MFA-enrolled users |
+| TOTP (optional) | `#security-code` (`input[data-testid="security-code"]`, `type="password"`), Continue `button[type="submit"]` | 2026-12-16 live DOM from `jakeslab.onelogin.com` |
 
 ## Notes
 

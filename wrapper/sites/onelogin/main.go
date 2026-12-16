@@ -21,7 +21,7 @@ const (
 	userSel   = `#username, input[name="username"]`
 	passSel   = `#password, input[name="password"]`
 	submitBtn = `button[type="submit"]`
-	otpSel    = `#otp, input[name="otp"], input[name="otp_token"], input[autocomplete="one-time-code"]`
+	otpSel    = `#security-code, input[data-testid="security-code"], #otp, input[name="otp"], input[name="otp_token"], input[autocomplete="one-time-code"]`
 	errSel    = `[role="alert"], [data-testid="error-message"]`
 )
 
