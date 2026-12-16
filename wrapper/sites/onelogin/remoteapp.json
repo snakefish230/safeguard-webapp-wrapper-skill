@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/remoteapp.schema.json",
+  "site": "onelogin",
+  "alias": "onelogin",
+  "displayName": "OneLogin Portal",
+  "defaultProfile": "default",
+  "profiles": {
+    "default": {
+      "args": "-incognito",
+      "description": "OneLogin portal via asset NetworkAddress (e.g. jakeslab.onelogin.com), optional TOTP from Safeguard"
+    },
+    "edge": {
+      "args": "-browser edge -incognito",
+      "description": "OneLogin portal using Microsoft Edge in InPrivate mode"
+    }
+  }
+}
